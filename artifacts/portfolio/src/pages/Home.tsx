@@ -6,7 +6,6 @@ import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
 import { Projects } from "@/components/Projects";
-import { Gear } from "@/components/Gear";
 import { Footer } from "@/components/Footer";
 
 function Home() {
@@ -41,7 +40,6 @@ function Home() {
       <About />
       <Skills />
       <Projects />
-      <Gear />
       <Footer />
     </main>
   );
