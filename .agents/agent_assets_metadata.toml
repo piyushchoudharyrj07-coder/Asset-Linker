@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Gsrnnm-EI6tm4PEMeLLoU"
+uri = "file://artifacts/portfolio/public/images/portrait.png"
+type = "image"
+title = "Moody cinematic young Indian man"
+
+[[generated]]
+id = "YLIbLeSyjtJ6FS95Vjo6u"
+uri = "file://artifacts/portfolio/public/images/thar.png"
+type = "image"
+title = "Thar 4x4 moody cinematic shot"
+
+[[generated]]
+id = "5_EFOWks_8sjwWkg_-Vih"
+uri = "file://artifacts/portfolio/public/images/bmw.png"
+type = "image"
+title = "BMW moody cinematic shot"

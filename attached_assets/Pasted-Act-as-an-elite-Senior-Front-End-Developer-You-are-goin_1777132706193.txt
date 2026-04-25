@@ -1,0 +1,49 @@
+Act as an elite Senior Front-End Developer. You are going to build a premium, highly animated personal portfolio for 'Piyush Choudhary'. You must follow these instructions step-by-step strictly to avoid Vite import errors or broken builds.
+
+PHASE 1: CRITICAL SETUP & DEPENDENCIES (DO THIS FIRST)
+Before writing any React code, you MUST install these exact packages via your terminal/package manager:
+npm install @studio-freight/lenis framer-motion lucide-react clsx tailwind-merge
+Do not proceed to write code until these are fully installed and added to package.json.
+
+PHASE 2: PROJECT ARCHITECTURE
+Use React, Tailwind CSS, and Vite. Keep the architecture modular. Create a components folder containing: Hero.jsx, About.jsx, Skills.jsx, Projects.jsx, Setup.jsx, and Footer.jsx.
+
+PHASE 3: GLOBAL LOGIC & ANIMATIONS
+
+Lenis Smooth Scroll: In App.jsx, implement @studio-freight/lenis using a useEffect hook with requestAnimationFrame to ensure the entire page has a heavy, frictionless smooth scroll.
+
+Custom Dot Cursor: Create a fixed div that follows the mouse coordinates using Framer Motion. Make it a white dot with mix-blend-mode: difference.
+
+Cinematic Pre-Loader: Before rendering the main app, show a 2-second dark screen with a blinking terminal cursor typing 'Initiating Protocol: PIYUSH_CHOUDHARY...', then slide the pre-loader up (y: '-100%').
+
+PHASE 4: DESIGN SYSTEM & AESTHETIC
+
+Vibe: 'Tactical Minimalist' & 'High-End Studio' (inspired by ashleybrookecs.com).
+
+Colors: Deep dark mode (Background: #050505). Text: Off-white and subtle tactical grey.
+
+Typography: Use a massive, elegant Serif font for main headings and a clean Sans-Serif for body text.
+
+Animations: Every single component MUST be wrapped in overflow-hidden to prevent horizontal scrolling. All text and cards should enter the viewport using Framer Motion's whileInView (sliding in from the left or right with a slight spring bounce).
+
+PHASE 5: EXACT CONTENT TO HARDCODE
+
+1. Hero: Huge title 'PIYUSH CHOUDHARY'. Subtitle (typewriter effect): 'Full-Stack MERN Developer • Aspiring Defense Officer • Systems Specialist'. Add a circular placeholder for a profile photo that scales down slowly on scroll.
+
+2. About (The Story): Text sliding in from the left. Mention my unique background: combining military-grade discipline (NDA preparation) with writing clean, efficient code and understanding hardware architecture.
+
+3. Skills (Bento Grid Layout): Create an asymmetrical grid of glassmorphic cards.
+
+Card 1: 'Web Engineering' (MERN Stack, React, Node.js, Socket.io).
+
+Card 2: 'Cybersecurity' (OpSec, Secure Authentication).
+
+Card 3: 'Hardware Architecture' (PC Building, Bottleneck Optimization).
+
+4. Projects: Horizontal scrolling section or 3D Tilt cards. Highlight my 'Real-Time MERN Chat Application' (mention Socket.io) and 'Hardware Valuation Engine'.
+
+5. The Gear (Hardware Specs): A technical spec-sheet layout that floats in. List: Intel i3 10th Gen, DDR4 RAM. Add placeholders for my cinematic photography (Thar 4x4 / BMW vibe).
+
+6. Contact/Footer: Massive text 'LET'S BUILD'. Include my location: 'Jodhpur, Rajasthan, India'. Add magnetic hover buttons for my socials: Instagram (@piyushchoudhary084) and X (@piyush007084) using Lucide icons.
+
+Execution Rule: Build the complete, fully functional, beautifully styled app now. Ensure no missing imports."
