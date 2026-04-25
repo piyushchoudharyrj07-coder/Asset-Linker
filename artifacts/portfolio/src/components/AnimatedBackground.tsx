@@ -1,226 +1,317 @@
-import { useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  animate,
+} from "framer-motion";
+import { interpolate } from "flubber";
 
-const tharPath =
-  "M10 60 L25 60 L35 42 L70 38 L120 36 L165 38 L190 42 L210 60 L240 60 L240 72 L228 72 C226 80 218 86 210 86 C202 86 194 80 192 72 L60 72 C58 80 50 86 42 86 C34 86 26 80 24 72 L10 72 Z M40 60 L60 44 L120 42 L168 44 L185 60 Z M105 42 L105 60 M135 42 L135 60";
+const PANTHER_D =
+  "M40 240 C70 215, 115 200, 165 198 L195 168 L210 182 L228 172 L246 184 L275 196 C345 180, 440 180, 545 200 C595 208, 645 226, 685 244 L760 222 Q795 215 778 252 L702 254 C685 282, 670 302, 660 318 L620 318 L640 258 L490 254 L512 318 L472 318 L450 258 C390 252, 320 252, 282 258 L268 318 L228 318 L248 256 C175 250, 100 240, 50 232 Z";
 
-const bmwPath =
-  "M5 55 L20 55 L40 32 L90 26 L160 24 L210 28 L235 38 L255 55 L268 55 L268 66 L256 66 C254 74 246 80 238 80 C230 80 222 74 220 66 L60 66 C58 74 50 80 42 80 C34 80 26 74 24 66 L5 66 Z M48 52 L70 34 L150 30 L200 32 L222 52 Z M95 30 L95 52 M135 30 L135 52 M175 30 L175 52";
+const BMW_D =
+  "M40 300 L100 300 C108 278, 130 258, 170 250 L240 240 L300 208 L440 200 L555 210 L645 232 L725 252 L770 270 L778 295 L778 320 L702 320 C700 304, 686 292, 670 292 C654 292, 640 304, 638 320 L228 320 C226 304, 212 292, 196 292 C180 292, 166 304, 164 320 L40 320 Z";
 
-const triumphPath =
-  "M15 70 L40 70 L55 55 L75 45 L100 38 L130 35 L155 38 L180 45 L195 55 L215 65 L240 70 L240 78 L220 78 C218 86 210 92 202 92 C194 92 186 86 184 78 L80 78 C78 86 70 92 62 92 C54 92 46 86 44 78 L15 78 Z M70 55 L100 42 L150 40 L185 50 L155 65 L95 65 Z M120 42 L130 65 M105 60 L155 60";
-
-interface VehicleProps {
-  d: string;
-  width: number;
-  height: number;
-  baseX: number;
-  baseY: number;
-  parallax: number;
-  rotateRange: number;
-  delay: number;
-  duration: number;
-  mouseX: any;
-  mouseY: any;
-  label: string;
-  scale: number;
+interface BackgroundAnimationProps {
+  onHeadlightsFlash?: () => void;
+  startDelay?: number;
 }
 
-function Vehicle({
-  d,
-  width,
-  height,
-  baseX,
-  baseY,
-  parallax,
-  rotateRange,
-  delay,
-  duration,
-  mouseX,
-  mouseY,
-  label,
-  scale,
-}: VehicleProps) {
-  const tx = useTransform(mouseX, (v: number) => -v * parallax);
-  const ty = useTransform(mouseY, (v: number) => -v * parallax * 0.6);
-  const rot = useTransform(mouseX, (v: number) => -v * rotateRange);
+export function AnimatedBackground({
+  onHeadlightsFlash,
+  startDelay = 2.6,
+}: BackgroundAnimationProps) {
+  const morph = useMotionValue(0);
+  const tx = useMotionValue(-720);
+  const ty = useMotionValue(-30);
+  const rot = useMotionValue(-6);
+  const scale = useMotionValue(0.85);
+  const strokeOpacity = useMotionValue(0);
+  const fillOpacity = useMotionValue(0);
+  const finalOpacity = useMotionValue(1);
+  const headlights = useMotionValue(0);
+  const flashOverlay = useMotionValue(0);
 
-  const sx = useSpring(tx, { stiffness: 40, damping: 18, mass: 1.2 });
-  const sy = useSpring(ty, { stiffness: 35, damping: 20, mass: 1.4 });
-  const srot = useSpring(rot, { stiffness: 25, damping: 22, mass: 1.6 });
-
-  return (
-    <motion.div
-      className="absolute"
-      style={{
-        left: `${baseX}%`,
-        top: `${baseY}%`,
-        x: sx,
-        y: sy,
-        rotate: srot,
-        width,
-        height,
-      }}
-      initial={{ opacity: 0, filter: "blur(8px)" }}
-      animate={{
-        opacity: [0, 0.18, 0.06, 0.22, 0.1, 0.2],
-        filter: [
-          "blur(8px)",
-          "blur(0.4px)",
-          "blur(2px)",
-          "blur(0.6px)",
-          "blur(1.5px)",
-          "blur(0.8px)",
-        ],
-      }}
-      transition={{
-        duration,
-        delay,
-        repeat: Infinity,
-        repeatType: "mirror",
-        ease: "easeInOut",
-      }}
-    >
-      <svg
-        viewBox="0 0 280 100"
-        width="100%"
-        height="100%"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="0.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-foreground/70"
-        style={{ transform: `scale(${scale})`, transformOrigin: "center" }}
-      >
-        <path d={d} vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="absolute -bottom-3 left-0 font-mono text-[8px] tracking-[0.3em] uppercase text-foreground/30 whitespace-nowrap">
-        {label}
-      </div>
-    </motion.div>
-  );
-}
-
-export function AnimatedBackground() {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+  const parallaxX = useTransform(mouseX, (v) => -v * 22);
+  const parallaxY = useTransform(mouseY, (v) => -v * 14);
+  const parallaxRot = useTransform(mouseX, (v) => -v * 0.6);
+  const sParallaxX = useSpring(parallaxX, { stiffness: 35, damping: 18, mass: 1.2 });
+  const sParallaxY = useSpring(parallaxY, { stiffness: 35, damping: 18, mass: 1.2 });
+  const sParallaxRot = useSpring(parallaxRot, { stiffness: 25, damping: 22 });
+
+  const [introDone, setIntroDone] = useState(false);
+
+  const interpolator = useMemo(
+    () => interpolate(PANTHER_D, BMW_D, { maxSegmentLength: 3 }),
+    []
+  );
+  const d = useTransform(morph, (v) => interpolator(v));
+
+  const bmwOnlyOpacity = useTransform(morph, [0, 0.6, 1], [0, 0.4, 1]);
+  const headlightLeftOpacity = useTransform(
+    [headlights, finalOpacity] as any,
+    ([h, f]: any) => h * (introDone ? f : 1)
+  );
+
+  const flashOverlayBg = useTransform(
+    flashOverlay,
+    (v) => `radial-gradient(ellipse at 78% 60%, rgba(180,220,255,${v * 0.55}) 0%, rgba(180,220,255,${v * 0.18}) 25%, transparent 60%)`
+  );
+
+  const sequenceRanRef = useRef(false);
+  const flashedRef = useRef(false);
 
   useEffect(() => {
-    const handleMove = (e: MouseEvent) => {
+    if (sequenceRanRef.current) return;
+    sequenceRanRef.current = true;
+
+    const controls: any[] = [];
+    let cancelled = false;
+
+    const run = async () => {
+      await new Promise((r) => setTimeout(r, startDelay * 1000));
+      if (cancelled) return;
+
+      // Phase 1: The Predator — panther sprints in from the left
+      controls.push(animate(strokeOpacity, 0.85, { duration: 0.4, ease: "easeOut" }));
+      controls.push(animate(fillOpacity, 0.06, { duration: 0.4, ease: "easeOut" }));
+      controls.push(animate(scale, 1, { duration: 0.6, ease: "easeOut" }));
+      await animate(tx, -120, { duration: 1.1, ease: [0.16, 1, 0.3, 1] }).then();
+      if (cancelled) return;
+
+      // Phase 2: The Drift & Morph — sideways leap arcs while morphing
+      const driftX = animate(tx, [-120, 80, 60], { duration: 1.1, ease: "easeInOut" });
+      const driftY = animate(ty, [-30, -110, 60], { duration: 1.1, ease: "easeInOut" });
+      const driftRot = animate(rot, [-6, 14, 4], { duration: 1.1, ease: "easeInOut" });
+      const driftScale = animate(scale, [1, 1.08, 1.02], { duration: 1.1, ease: "easeInOut" });
+      const morphAnim = animate(morph, 1, { duration: 0.95, ease: [0.7, 0, 0.3, 1], delay: 0.1 });
+      controls.push(driftX, driftY, driftRot, driftScale, morphAnim);
+      await Promise.all([driftX, driftY, driftRot, driftScale, morphAnim]);
+      if (cancelled) return;
+
+      // Phase 3: The Arrival — heavy spring landing
+      const landX = animate(tx, 0, { type: "spring", stiffness: 220, damping: 14, mass: 1.6 });
+      const landY = animate(ty, 0, { type: "spring", stiffness: 260, damping: 11, mass: 1.8 });
+      const landRot = animate(rot, 0, { type: "spring", stiffness: 200, damping: 18 });
+      const landScale = animate(scale, 1, { type: "spring", stiffness: 200, damping: 18 });
+      controls.push(landX, landY, landRot, landScale);
+      await Promise.all([landY]);
+      if (cancelled) return;
+
+      // Headlights flash
+      if (!flashedRef.current) {
+        flashedRef.current = true;
+        onHeadlightsFlash?.();
+      }
+      const flashCar = animate(headlights, [0, 1, 0.85, 0.2], { duration: 0.65, ease: "easeOut" });
+      const flashScreen = animate(flashOverlay, [0, 1, 0.4, 0], { duration: 0.7, ease: "easeOut" });
+      controls.push(flashCar, flashScreen);
+      await Promise.all([flashCar, flashScreen]);
+      if (cancelled) return;
+
+      // Fade BMW down to a 10% watermark
+      const fadeCar = animate(finalOpacity, 0.1, { duration: 1.3, ease: "easeInOut" });
+      const fadeStroke = animate(strokeOpacity, 0.18, { duration: 1.3, ease: "easeInOut" });
+      const fadeFill = animate(fillOpacity, 0.025, { duration: 1.3, ease: "easeInOut" });
+      controls.push(fadeCar, fadeStroke, fadeFill);
+      await Promise.all([fadeCar, fadeStroke, fadeFill]);
+      if (cancelled) return;
+
+      setIntroDone(true);
+    };
+
+    run();
+
+    return () => {
+      cancelled = true;
+      controls.forEach((c) => c?.stop?.());
+    };
+  }, [
+    startDelay,
+    onHeadlightsFlash,
+    morph,
+    tx,
+    ty,
+    rot,
+    scale,
+    strokeOpacity,
+    fillOpacity,
+    finalOpacity,
+    headlights,
+    flashOverlay,
+  ]);
+
+  // Mouse parallax tracking (always listening; only applied after intro done)
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      mouseX.set(nx * 100);
-      mouseY.set(ny * 100);
+      mouseX.set(nx);
+      mouseY.set(ny);
     };
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
   }, [mouseX, mouseY]);
 
+  const combinedX = useTransform(
+    [tx, sParallaxX] as any,
+    ([t, p]: any) => t + (introDone ? p : 0)
+  );
+  const combinedY = useTransform(
+    [ty, sParallaxY] as any,
+    ([t, p]: any) => t + (introDone ? p : 0)
+  );
+  const combinedRot = useTransform(
+    [rot, sParallaxRot] as any,
+    ([r, p]: any) => r + (introDone ? p : 0)
+  );
+
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      {/* Grid backdrop */}
+    <div
+      className="fixed inset-0 overflow-hidden pointer-events-none"
+      style={{ zIndex: 0, background: "#050505" }}
+    >
+      {/* Faint tactical grid */}
       <div
-        className="absolute inset-0 opacity-[0.04]"
+        className="absolute inset-0"
         style={{
+          opacity: 0.05,
           backgroundImage:
-            "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-          backgroundSize: "80px 80px",
-          color: "hsl(var(--foreground))",
+            "linear-gradient(to right, rgba(220,235,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(220,235,255,0.6) 1px, transparent 1px)",
+          backgroundSize: "90px 90px",
         }}
       />
 
-      {/* Scanline shimmer */}
+      {/* Scanline */}
       <motion.div
-        className="absolute inset-x-0 h-px bg-foreground/10"
+        className="absolute inset-x-0 h-px"
+        style={{ background: "rgba(200,220,255,0.08)" }}
         initial={{ top: "0%" }}
         animate={{ top: ["0%", "100%"] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 11, repeat: Infinity, ease: "linear" }}
       />
 
-      {/* Vehicles */}
-      <Vehicle
-        d={tharPath}
-        width={420}
-        height={150}
-        baseX={8}
-        baseY={18}
-        parallax={1.4}
-        rotateRange={0.04}
-        delay={0}
-        duration={5.2}
-        mouseX={mouseX}
-        mouseY={mouseY}
-        label="MAHINDRA · THAR · 4X4"
-        scale={1}
-      />
+      {/* Vehicle / Predator silhouette */}
+      <motion.div
+        className="absolute"
+        style={{
+          left: "50%",
+          top: "50%",
+          width: 920,
+          height: 460,
+          marginLeft: -460,
+          marginTop: -230,
+          x: combinedX,
+          y: combinedY,
+          rotate: combinedRot,
+          scale,
+          opacity: finalOpacity,
+        }}
+      >
+        <svg
+          viewBox="0 0 820 360"
+          width="100%"
+          height="100%"
+          fill="none"
+          style={{ overflow: "visible" }}
+        >
+          <defs>
+            <filter id="bgGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="silverFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="#dfeaff" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#90a8c8" stopOpacity="0.1" />
+            </linearGradient>
+            <radialGradient id="headlightGrad" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stopColor="#e8f4ff" stopOpacity="1" />
+              <stop offset="40%" stopColor="#a8d4ff" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#3a78ff" stopOpacity="0" />
+            </radialGradient>
+          </defs>
 
-      <Vehicle
-        d={bmwPath}
-        width={520}
-        height={180}
-        baseX={55}
-        baseY={62}
-        parallax={2.2}
-        rotateRange={0.06}
-        delay={1.1}
-        duration={6.8}
-        mouseX={mouseX}
-        mouseY={mouseY}
-        label="BMW · M3 · GTR"
-        scale={1.1}
-      />
+          {/* Outer glow stroke */}
+          <motion.path
+            d={d}
+            stroke="#dfeaff"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity={strokeOpacity}
+            fill="url(#silverFill)"
+            fillOpacity={fillOpacity}
+            filter="url(#bgGlow)"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Inner crisp stroke */}
+          <motion.path
+            d={d}
+            stroke="#ffffff"
+            strokeWidth={0.9}
+            strokeOpacity={strokeOpacity}
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+          />
 
-      <Vehicle
-        d={triumphPath}
-        width={360}
-        height={140}
-        baseX={68}
-        baseY={12}
-        parallax={1.7}
-        rotateRange={0.05}
-        delay={2.4}
-        duration={5.8}
-        mouseX={mouseX}
-        mouseY={mouseY}
-        label="TRIUMPH · ROCKET · 3"
-        scale={0.95}
-      />
+          {/* Headlights — only meaningful once morphed to BMW */}
+          <motion.circle
+            cx={715}
+            cy={258}
+            r={28}
+            fill="url(#headlightGrad)"
+            style={{ opacity: headlightLeftOpacity, mixBlendMode: "screen" }}
+          />
+          <motion.circle
+            cx={690}
+            cy={252}
+            r={20}
+            fill="url(#headlightGrad)"
+            style={{ opacity: headlightLeftOpacity, mixBlendMode: "screen" }}
+          />
+          {/* Subtle BMW detail lines that appear with the morph */}
+          <motion.g style={{ opacity: bmwOnlyOpacity }}>
+            <line x1={300} y1={208} x2={300} y2={290} stroke="#dfeaff" strokeOpacity="0.35" strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
+            <line x1={440} y1={200} x2={440} y2={290} stroke="#dfeaff" strokeOpacity="0.35" strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
+            <line x1={555} y1={210} x2={555} y2={290} stroke="#dfeaff" strokeOpacity="0.35" strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
+          </motion.g>
+        </svg>
 
-      <Vehicle
-        d={tharPath}
-        width={300}
-        height={110}
-        baseX={28}
-        baseY={78}
-        parallax={2.6}
-        rotateRange={0.08}
-        delay={3.2}
-        duration={7.4}
-        mouseX={mouseX}
-        mouseY={mouseY}
-        label="ALPHA · 01"
-        scale={0.85}
-      />
+        {/* Callsign label */}
+        <motion.div
+          className="absolute font-mono text-[9px] tracking-[0.4em] uppercase"
+          style={{
+            top: "calc(100% - 18px)",
+            left: "8%",
+            color: "rgba(220,235,255,0.45)",
+            opacity: useTransform(morph, [0.7, 1], [0, 1]),
+          }}
+        >
+          BMW · M3 · GTR — STANDBY
+        </motion.div>
+      </motion.div>
 
-      <Vehicle
-        d={bmwPath}
-        width={280}
-        height={100}
-        baseX={78}
-        baseY={84}
-        parallax={3.1}
-        rotateRange={0.07}
-        delay={4.5}
-        duration={6.2}
-        mouseX={mouseX}
-        mouseY={mouseY}
-        label="GTR · NIGHT · OPS"
-        scale={0.8}
+      {/* Headlight flash overlay across screen */}
+      <motion.div
+        className="absolute inset-0"
+        style={{ background: flashOverlayBg, mixBlendMode: "screen" }}
       />
 
       {/* Vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,hsl(var(--background))_85%)]" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 0%, rgba(5,5,5,0.6) 70%, rgba(5,5,5,0.95) 100%)",
+        }}
+      />
     </div>
   );
 }

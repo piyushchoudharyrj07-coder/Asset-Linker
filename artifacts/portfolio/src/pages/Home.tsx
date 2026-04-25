@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import Lenis from "@studio-freight/lenis";
 import { Preloader } from "@/components/Preloader";
 import { Cursor } from "@/components/Cursor";
@@ -10,6 +11,8 @@ import { Projects } from "@/components/Projects";
 import { Footer } from "@/components/Footer";
 
 function Home() {
+  const [contentReady, setContentReady] = useState(false);
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
@@ -32,19 +35,32 @@ function Home() {
     };
   }, []);
 
+  const handleHeadlightsFlash = useCallback(() => {
+    setContentReady(true);
+  }, []);
+
   return (
-    <main className="relative bg-background text-foreground selection:bg-foreground selection:text-background">
+    <main className="relative text-foreground selection:bg-foreground selection:text-background" style={{ background: "transparent" }}>
       <Preloader />
       <Cursor />
-      <AnimatedBackground />
+      <AnimatedBackground onHeadlightsFlash={handleHeadlightsFlash} />
 
-      <div className="relative z-10">
+      <motion.div
+        className="relative z-10"
+        initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
+        animate={
+          contentReady
+            ? { opacity: 1, y: 0, filter: "blur(0px)" }
+            : { opacity: 0, y: 24, filter: "blur(10px)" }
+        }
+        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+      >
         <Hero />
         <About />
         <Skills />
         <Projects />
         <Footer />
-      </div>
+      </motion.div>
     </main>
   );
 }
