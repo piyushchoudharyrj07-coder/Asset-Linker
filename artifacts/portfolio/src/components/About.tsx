@@ -1,9 +1,20 @@
 import { motion } from "framer-motion";
+import armyVideo from "@assets/Special_Forces_Motivation_(HD)_480p_1777136393095.mp4";
 
 export function About() {
   return (
-    <section className="py-32 px-6 md:px-12 lg:px-24 overflow-hidden bg-background">
-      <div className="max-w-4xl mx-auto">
+    <section className="relative overflow-hidden isolate py-32 px-6 md:px-12 lg:px-24">
+      <video
+        src={armyVideo}
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover -z-10"
+      />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-[5px] -z-[5]" />
+
+      <div className="max-w-4xl mx-auto relative">
         <motion.h2 
           initial={{ opacity: 0, x: -50 }}
           whileInView={{ opacity: 1, x: 0 }}
