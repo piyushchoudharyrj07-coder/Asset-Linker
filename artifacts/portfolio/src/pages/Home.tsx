@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import Lenis from "@studio-freight/lenis";
 import { Preloader } from "@/components/Preloader";
 import { Cursor } from "@/components/Cursor";
+import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
@@ -32,15 +33,18 @@ function Home() {
   }, []);
 
   return (
-    <main className="bg-background text-foreground selection:bg-foreground selection:text-background">
+    <main className="relative bg-background text-foreground selection:bg-foreground selection:text-background">
       <Preloader />
       <Cursor />
-      
-      <Hero />
-      <About />
-      <Skills />
-      <Projects />
-      <Footer />
+      <AnimatedBackground />
+
+      <div className="relative z-10">
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <Footer />
+      </div>
     </main>
   );
 }
