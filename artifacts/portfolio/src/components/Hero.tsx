@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
+import portraitImage from "@assets/ChatGPT_Image_Dec_26,_2025,_09_54_21_PM_1777133505320.png";
 
 export function Hero() {
   const { scrollY } = useScroll();
@@ -30,7 +31,7 @@ export function Hero() {
         className="w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden mb-12 border border-white/10 relative z-10"
       >
         <img 
-          src="/images/portrait.png" 
+          src={portraitImage} 
           alt="Piyush Choudhary" 
           className="w-full h-full object-cover object-center grayscale hover:grayscale-0 transition-all duration-1000"
         />
